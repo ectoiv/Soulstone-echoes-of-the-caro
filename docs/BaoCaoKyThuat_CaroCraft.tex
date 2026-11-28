@@ -1,0 +1,983 @@
+\documentclass[12pt,a4paper]{article}
+
+% ============================================================================
+% Gói hỗ trợ tiếng Việt chuẩn cho pdflatex (tương thích 100% Overleaf)
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% Bố cục trang, toán học, bảng biểu và đồ họa
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.0cm, headheight=15pt]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{array, booktabs, longtable, tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{hyperref}
+
+% Tránh tràn lề phải khi có tên hàm / đường dẫn dài trong \texttt{...}
+\setlength{\emergencystretch}{2.5em}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    urlcolor=blue!70!black,
+    pdftitle={Bao cao ky thuat do an Caro Craft (C++17)},
+    pdfauthor={Caro Craft Team}
+}
+
+% ============================================================================
+% Định dạng khung mã nguồn C++ (giống bảng đánh số dòng trong DoAnCaro.pdf)
+% ============================================================================
+\definecolor{codebg}{RGB}{248,249,252}
+\definecolor{codeframe}{RGB}{60,95,150}
+\definecolor{codekw}{RGB}{0,70,170}
+\definecolor{codecmt}{RGB}{34,125,52}
+\definecolor{codestr}{RGB}{175,38,38}
+\definecolor{codenum}{RGB}{110,115,125}
+\definecolor{mvcmodel}{RGB}{175,35,35}
+\definecolor{mvcview}{RGB}{25,115,60}
+\definecolor{mvcctrl}{RGB}{25,75,165}
+
+\renewcommand{\lstlistingname}{Đoạn mã}
+
+\lstdefinestyle{cppcode}{
+    language=C++,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    framesep=5pt,
+    xleftmargin=18pt,
+    xrightmargin=4pt,
+    numbers=left,
+    numberstyle=\tiny\color{codenum},
+    numbersep=8pt,
+    stepnumber=1,
+    keywordstyle=\bfseries\color{codekw},
+    commentstyle=\itshape\color{codecmt},
+    stringstyle=\color{codestr},
+    showstringspaces=false,
+    tabsize=4,
+    breaklines=true,
+    breakatwhitespace=true,
+    captionpos=b,
+    columns=flexible,
+    keepspaces=true,
+    morekeywords={uint8_t,uint16_t,uint32_t,int16_t,int64_t,size_t,constexpr,override,nullptr,HWND,HDC,HBITMAP,HINSTANCE,WPARAM,LPARAM,LRESULT,DWORD,RECT,MONITORINFO,WINDOWPLACEMENT,BITMAPINFO,PAINTSTRUCT,MSG}
+}
+\lstset{style=cppcode}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Báo cáo kỹ thuật Đồ án Cơ Sở Lập Trình --- Caro Craft (C++17)}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Macro nhanh cho nhãn phân nhóm MVC giống DoAnCaro.pdf (an toàn cho PDF bookmark)
+\newcommand{\mvcModel}{\texorpdfstring{\textcolor{mvcmodel}{\textbf{[Nhóm Model]}}}{[Nhom Model]}}
+\newcommand{\mvcView}{\texorpdfstring{\textcolor{mvcview}{\textbf{[Nhóm View]}}}{[Nhom View]}}
+\newcommand{\mvcControl}{\texorpdfstring{\textcolor{mvcctrl}{\textbf{[Nhóm Control]}}}{[Nhom Control]}}
+
+% Ngăn tiêu đề "Giải thích chi tiết:" bị rơi lẻ ở cuối trang
+\newcommand{\explainHeading}[1][Giải thích chi tiết:]{\par\needspace{5\baselineskip}\noindent\textbf{#1}\par\nopagebreak}
+
+\begin{document}
+
+% ============================================================================
+% TRANG BÌA (khung viền đôi TikZ tương tự DoAnCaro.pdf, compile độc lập)
+% ============================================================================
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[line width=2pt, color=blue!55!black]
+            ($(current page.north west)+(1.5cm,-1.5cm)$)
+            rectangle
+            ($(current page.south east)+(-1.5cm,1.5cm)$);
+        \draw[line width=0.6pt, color=blue!55!black]
+            ($(current page.north west)+(1.7cm,-1.7cm)$)
+            rectangle
+            ($(current page.south east)+(-1.7cm,1.7cm)$);
+    \end{tikzpicture}
+
+    \centering
+    \vspace*{1.0cm}
+    {\large\bfseries BỘ GIÁO DỤC VÀ ĐÀO TẠO}\\[0.25cm]
+    {\large\bfseries TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN TP.HCM}\\[0.2cm]
+    {\large\bfseries KHOA CÔNG NGHỆ THÔNG TIN}\\[0.2cm]
+    {\normalsize MÔN HỌC: \textbf{CƠ SỞ LẬP TRÌNH}}\\[1.8cm]
+
+    % Nếu đã tải logohcmus.png lên Overleaf, bỏ dấu % ở dòng dưới:
+    % \includegraphics[width=3.2cm]{logohcmus.png}\\[1.2cm]
+
+    \rule{0.75\textwidth}{0.8pt}\\[0.6cm]
+    {\LARGE\bfseries BÁO CÁO KỸ THUẬT ĐỒ ÁN}\\[0.4cm]
+    {\Huge\bfseries\color{blue!60!black} CARO CRAFT}\\[0.35cm]
+    {\large\itshape Giải thích chi tiết kiến trúc và mã nguồn từng tệp C++17}\\[0.35cm]
+    \rule{0.75\textwidth}{0.8pt}\\[2.2cm]
+
+    \begin{tabular}{rl}
+        \textbf{Ngôn ngữ lập trình:} & C++17 (MinGW-w64 \texttt{g++}, liên kết tĩnh) \\
+        \textbf{Thư viện hệ thống:}  & Win32 API, GDI+ (nạp PNG), WinMM (âm thanh WAV) \\
+        \textbf{Chủ đề đồ họa:}      & Minecraft Inventory ($12 \times 12$ \& $20 \times 20$, 792 item) \\
+        \textbf{Ngôn ngữ giao diện:} & 100\% Tiếng Anh \\
+    \end{tabular}
+
+    \vfill
+    {\normalsize TP. Hồ Chí Minh, năm 2026}
+    \vspace*{1.0cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================================
+% PHẦN 1: GIỚI THIỆU & KIẾN TRÚC TỔNG QUAN
+% ============================================================================
+\section{Tổng quan kiến trúc và tổ chức mã nguồn}
+
+\subsection{Mục tiêu mở rộng từ hướng dẫn \texttt{DoAnCaro.pdf}}
+Tài liệu hướng dẫn đồ án gốc \texttt{DoAnCaro.pdf} xây dựng trò chơi cờ Caro trên cửa sổ dòng lệnh (Console) với các hàm chia thành 3 nhóm rõ ràng theo mô hình \textbf{MVC (Model -- View -- Control)}: nhóm \textit{Model} quản lý ma trận bàn cờ và kiểm tra thắng/thua/hòa, nhóm \textit{View} xử lý vẽ giao diện, và nhóm \textit{Control} nhận thao tác người dùng.
+
+Đồ án \textbf{Caro Craft} giữ nguyên tư duy tách tầng MVC mạch lạc đó nhưng nâng cấp hoàn toàn lên ứng dụng đồ họa 2D thực thụ bằng \textbf{C++17} (không dùng thư viện ngoài phải cài đặt thêm DLL) với đầy đủ các yêu cầu nâng cao:
+\begin{itemize}
+    \item Giao diện 100\% tiếng Anh, sử dụng phông chữ bitmap Mojangles từ \texttt{ascii.png}, hình nền \texttt{background.png}, nút bấm 9-slice từ \texttt{button.png} / \texttt{button\_highlighted.png}, và sách hướng dẫn đa trang \texttt{book.png} hiển thị trên nền \texttt{background.png}.
+    \item Hỗ trợ 2 kích thước bàn cờ: \textbf{Normal ($12 \times 12$)} sử dụng \texttt{inventory12.png} và \textbf{Large ($20 \times 20$)} sử dụng \texttt{inventory20.png}.
+    \item Cho phép người chơi chọn bất kỳ vật phẩm nào trong \textbf{792 item Minecraft} tại thư mục \texttt{assets/items/} làm quân cờ đánh dấu, có thanh tìm kiếm trực tiếp và lọc danh mục.
+    \item Hỗ trợ cả \textbf{Player vs Player (PvP)} lẫn \textbf{Player vs AI (PvE)} (thuật toán Minimax kết hợp cắt tỉa Alpha-Beta với 3 mức độ \textit{Easy / Normal / Hard}), đồng hồ \textit{Rush Mode}, lưu/tải trận đấu (\texttt{.caro}), tùy chỉnh \textbf{UI Scale} cho màn hình 2K và bật/tắt \textbf{Live Analysis}.
+\end{itemize}
+
+\subsection{Danh mục toàn bộ 15 tệp mã nguồn trong \texttt{src/}}
+
+\begingroup
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\ttfamily\footnotesize\raggedright\arraybackslash}p{4.2cm} >{\centering\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{9.1cm}}
+\toprule
+\textbf{Tệp mã nguồn} & \textbf{Nhóm MVC} & \textbf{Chức năng chính} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tệp mã nguồn} & \textbf{Nhóm MVC} & \textbf{Chức năng chính} \\
+\midrule
+\endhead
+src/main.cpp & Control & Điểm khởi đầu \texttt{wWinMain}, tự tìm thư mục dự án chứa \texttt{assets/}, chạy kiểm thử tự động (\texttt{-{}-self-test}) và chụp ảnh kiểm tra (\texttt{-{}-screenshots}). \\
+\addlinespace[3pt]
+src/core/\newline Renderer.h/.cpp & View & Bộ vẽ phần mềm 32-bit DIB (\texttt{Canvas}), giải mã PNG qua GDI+, hòa trộn alpha, co giãn nền cover, vẽ 9-slice nút bấm và xuất khung hình theo UI Scale. \\
+\addlinespace[3pt]
+src/core/\newline BitmapFont.h/.cpp & View & Đọc bảng ký tự \texttt{ascii.png} ($16 \times 16$ ô), tự tính độ rộng từng chữ cái Mojangles, vẽ chữ có bóng đổ, căn lề và ngắt dòng tự động (\texttt{wrapText}). \\
+\addlinespace[3pt]
+src/core/\newline Sound.h/.cpp & View & Tổng hợp sẵn 8 hiệu ứng âm thanh chuẩn PCM WAV trong bộ nhớ RAM và phát bất đồng bộ qua WinMM \texttt{PlaySoundA}. \\
+\addlinespace[3pt]
+src/game/\newline CaroLogic.h/.cpp & Model & Quản lý ma trận bàn cờ động ($12 \times 12$ / $20 \times 20$), kiểm tra thắng 4 trục (Standard \& Strict), undo, và bộ máy AI Minimax + Alpha-Beta + đánh giá lợi thế. \\
+\addlinespace[3pt]
+src/game/\newline ItemCatalog.h/.cpp & Model & Quét toàn bộ 792 tệp PNG trong \texttt{assets/items/}, định dạng tên tiếng Anh, phân loại 5 nhóm chuyên biệt (kèm tab \textit{All}), lọc tìm kiếm và nạp ảnh lười (lazy cache). \\
+\addlinespace[3pt]
+src/game/\newline SaveManager.h/.cpp & Model & Lưu, đọc, đổi tên, xóa, liệt kê tệp ván đấu \texttt{data/saves/*.caro} và lưu bền vững cài đặt người dùng tại \texttt{data/settings.cfg}. \\
+\addlinespace[3pt]
+src/ui/\newline GameApp.h/.cpp & View \& Control & Điều phối cửa sổ Win32, vòng lặp 60 FPS, máy trạng thái 9 màn hình, tính toán UI Scale cho màn 2K, luồng AI nền, xử lý chuột/phím và vẽ toàn bộ giao diện. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=4pt, draw=blue!60!black, thick, fill=blue!5, inner xsep=5pt, inner ysep=6pt, align=center, font=\footnotesize},
+    model/.style={box, draw=mvcmodel, fill=red!5},
+    view/.style={box, draw=mvcview, fill=green!5},
+    ctrl/.style={box, draw=mvcctrl, fill=blue!7},
+    arr/.style={-{Stealth[length=2.3mm]}, thick, color=black!75}
+]
+    % Toa do co dinh nam gon trong be rong 14.6cm (< \textwidth = 16.5cm)
+    \node[ctrl, text width=4.6cm, minimum height=1.0cm] (main) at (0, 0)
+        {\textbf{src/main.cpp}\\Khởi tạo \& Self-Test};
+
+    \node[ctrl, text width=7.2cm, minimum height=1.05cm] (app) at (0, -1.9)
+        {\textbf{src/ui/GameApp}\\Cửa sổ Win32, 9 Màn hình, UI Scale, Input};
+
+    \node[view, text width=4.0cm, minimum height=1.45cm] (core) at (-5.1, -4.15)
+        {\textbf{src/core/}\\Renderer, BitmapFont,\\Sound};
+
+    \node[model, text width=4.0cm, minimum height=1.45cm] (logic) at (0, -4.15)
+        {\textbf{src/game/CaroLogic}\\Board ($12/20$) \&\\Alpha-Beta AI};
+
+    \node[model, text width=4.0cm, minimum height=1.45cm] (data) at (5.1, -4.15)
+        {\textbf{src/game/}\\ItemCatalog (792) \&\\SaveManager};
+
+    \draw[arr] (main.south) -- (app.north);
+    \draw[arr] (app.south) -- ++(0,-0.45) -| (core.north);
+    \draw[arr] (app.south) -- (logic.north);
+    \draw[arr] (app.south) -- ++(0,-0.45) -| (data.north);
+
+    % Duong net dut di vong ben duoi logic, khong cham chu
+    \draw[arr, dashed, rounded corners=6pt]
+        (data.south) -- ++(0,-0.65)
+        -- node[below=2pt, font=\scriptsize] {Nạp PNG qua \texttt{LoadImageFile}}
+        ($(core.south)+(0,-0.65)$) -- (core.south);
+\end{tikzpicture}
+\caption{Sơ đồ kiến trúc phân tầng và mối liên hệ giữa các mô-đun trong dự án Caro Craft.}
+\end{figure}
+
+\newpage
+
+% ============================================================================
+% PHẦN 2: SRC/MAIN.CPP
+% ============================================================================
+\section{Tệp khởi đầu và kiểm thử: \texttt{src/main.cpp} \mvcControl}
+
+\subsection{Vai trò của \texttt{src/main.cpp}}
+Tệp \texttt{src/main.cpp} đóng vai trò điểm vào chính của chương trình Windows (\texttt{wWinMain}), thực hiện ba nhiệm vụ cốt lõi:
+\begin{enumerate}
+    \item Tự động dò tìm thư mục gốc dự án chứa tài nguyên (\texttt{assets/ui/inventory12.png}, \texttt{inventory20.png}, \texttt{background.png}, \texttt{assets/fonts/ascii.png}) để dù người dùng mở \texttt{bin/CaroCraft.exe} trực tiếp trong File Explorer hay từ dòng lệnh đều tìm đúng tài nguyên.
+    \item Cung cấp bộ kiểm thử tự động \texttt{runSelfTests()} kích hoạt bằng cờ \texttt{-{}-self-test} để kiểm chứng logic thắng/hòa/AI/Save-Load trên cả bàn $12 \times 12$ lẫn $20 \times 20$.
+    \item Khởi tạo đối tượng \texttt{game::GameApp}, hỗ trợ chế độ chụp ảnh kiểm thử giao diện (\texttt{-{}-screenshots}) và khởi chạy vòng lặp cửa sổ chính \texttt{app.run()}.
+\end{enumerate}
+
+\subsection{Cơ chế tìm đường dẫn tài nguyên \texttt{resolveAssetDirectory()}}
+
+\begin{lstlisting}[caption={Hàm dò tìm thư mục dự án trong \texttt{src/main.cpp}}]
+std::wstring resolveAssetDirectory() {
+    wchar_t exePathBuf[MAX_PATH]{};
+    GetModuleFileNameW(nullptr, exePathBuf, MAX_PATH);
+    fs::path exeDir = fs::path(exePathBuf).parent_path();
+
+    auto hasAssets = [](const fs::path& dir) {
+        std::error_code ec;
+        return fs::exists(dir / L"assets" / L"ui" / L"inventory12.png", ec)
+            && fs::exists(dir / L"assets" / L"ui" / L"inventory20.png", ec)
+            && fs::exists(dir / L"assets" / L"ui" / L"background.png", ec)
+            && fs::exists(dir / L"assets" / L"fonts" / L"ascii.png", ec);
+    };
+
+    if (hasAssets(exeDir)) return exeDir.wstring();
+    fs::path cwd = fs::current_path();
+    if (hasAssets(cwd)) return cwd.wstring();
+    if (hasAssets(exeDir.parent_path()))
+        return exeDir.parent_path().wstring();
+    return cwd.wstring();
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Dòng 2--4:} Gọi hàm Win32 \texttt{GetModuleFileNameW(nullptr, ...)} để lấy đường dẫn tuyệt đối của file \texttt{CaroCraft.exe} đang chạy (ví dụ \texttt{.../Do an caro/bin/CaroCraft.exe}), rồi lấy thư mục cha \texttt{exeDir} (\texttt{.../bin}). Việc dùng chuỗi rộng \texttt{std::wstring} đảm bảo hỗ trợ đầy đủ đường dẫn tiếng Việt có dấu trên Windows.
+    \item \textbf{Dòng 6--12:} Biểu thức lambda \texttt{hasAssets} kiểm tra sự tồn tại của 4 tệp tài nguyên bắt buộc thông qua \texttt{std::filesystem::exists(..., ec)}. Tham số \texttt{std::error\_code ec} giúp hàm không ném ngoại lệ nếu gặp thư mục không có quyền đọc.
+    \item \textbf{Dòng 14--19:} Chương trình kiểm tra theo thứ tự ưu tiên: (1) cùng thư mục với \texttt{.exe}, (2) thư mục làm việc hiện tại \texttt{cwd}, (3) thư mục cha của \texttt{bin/} (\texttt{exeDir.parent\_path()}). Nhờ bước (3), khi người dùng nhấp đúp trực tiếp \texttt{bin/CaroCraft.exe}, trò chơi lập tức nhận ra thư mục gốc dự án.
+\end{itemize}
+
+\needspace{24\baselineskip}
+\subsection{Điểm vào \texttt{wWinMain()} và kiểm thử \texttt{runSelfTests()}}
+
+\begin{lstlisting}[caption={Hàm \texttt{wWinMain} điều phối khởi chạy trong \texttt{src/main.cpp}}]
+int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE,
+                    PWSTR lpCmdLine, int nCmdShow) {
+    std::wstring assetDir = resolveAssetDirectory();
+    std::wstring cmd(lpCmdLine ? lpCmdLine : L"");
+
+    if (cmd.find(L"--self-test") != std::wstring::npos) {
+        bool ok = runSelfTests(assetDir);
+        return ok ? 0 : 2;
+    }
+
+    game::GameApp app;
+    if (!app.initialize(assetDir)) {
+        MessageBoxW(nullptr,
+            L"Failed to load required game assets...",
+            L"Caro Craft - Asset Error", MB_OK | MB_ICONERROR);
+        return 1;
+    }
+
+    const std::wstring ssFlag = L"--screenshots ";
+    auto pos = cmd.find(ssFlag);
+    if (pos != std::wstring::npos) {
+        std::wstring outDir = cmd.substr(pos + ssFlag.size());
+        // ... trim quotes/spaces ...
+        bool ok = app.renderVerificationScreenshots(outDir);
+        return ok ? 0 : 3;
+    }
+
+    return app.run(hInstance, nCmdShow);
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Dòng 1--2:} Dùng \texttt{wWinMain} (kết hợp cờ biên dịch \texttt{-mwindows -municode}) để tạo ứng dụng đồ họa Windows thuần túy, không bật kèm cửa sổ Console đen phía sau như hàm \texttt{main()} truyền thống.
+    \item \textbf{Dòng 6--9:} Nếu có cờ \texttt{-{}-self-test}, chương trình thực thi 5 bài kiểm thử đơn vị trong \texttt{runSelfTests()}: (1) thắng chéo 5 quân và \texttt{undo} trên bàn $12 \times 12$, (2) kiểm tra tọa độ \texttt{"T20"}, AI Hard chặn 4 trên bàn $20 \times 20$ và thắng chéo tại góc $(19,19)$, (3) luật Strict chặn 2 đầu, (4) AI chặn/thắng trên bàn $12 \times 12$, (5) quét 792 item và ghi/đọc vòng tròn tệp lưu \texttt{.caro} cỡ $20 \times 20$. Trả về mã thoát \texttt{0} nếu đạt toàn bộ.
+    \item \textbf{Dòng 11--17:} Khởi tạo đối tượng \texttt{GameApp}; nếu thiếu ảnh tài nguyên, hiện hộp thoại thông báo lỗi chuẩn Windows \texttt{MessageBoxW} và thoát an toàn với mã \texttt{1}.
+    \item \textbf{Dòng 19--28:} Nếu có cờ \texttt{-{}-screenshots <dir>}, xuất hàng loạt ảnh chụp trạng thái màn hình ra PNG để kiểm tra trực quan; ngược lại gọi \texttt{app.run()} để mở cửa sổ trò chơi chính thức.
+\end{itemize}
+
+\newpage
+
+% ============================================================================
+% PHẦN 3: TẦNG CORE (RENDERER, BITMAPFONT, SOUND)
+% ============================================================================
+\section{Tầng lõi đồ họa, phông chữ và âm thanh (\texttt{src/core/}) \mvcView}
+
+\subsection{Bộ kết xuất 2D (\texttt{Renderer.h/.cpp})}
+
+Hai tệp \texttt{src/core/Renderer.h} và \texttt{src/core/Renderer.cpp} hiện thực toàn bộ tầng vẽ 2D. Thay vì vẽ trực tiếp từng hình ảnh bằng GDI+ trong mỗi khung hình (dễ bị chậm, nhấp nháy và lệch nửa pixel khi phóng to pixel-art), dự án chỉ dùng GDI+ \textbf{một lần duy nhất lúc nạp tệp PNG} vào mảng 32-bit \texttt{uint32\_t} trong RAM, sau đó dùng bộ vẽ phần mềm (software framebuffer) tự viết trên \texttt{CreateDIBSection} rồi đẩy toàn bộ khung hình lên cửa sổ chỉ bằng \textbf{1 lệnh \texttt{BitBlt} / \texttt{StretchBlt}}.
+
+\subsubsection{Cấu trúc dữ liệu màu, ảnh và phiên GDI+ (\texttt{Renderer.h})}
+
+\begin{lstlisting}[caption={Các cấu trúc cốt lõi trong \texttt{src/core/Renderer.h}}]
+struct Color {
+    uint8_t r = 255, g = 255, b = 255, a = 255;
+    constexpr uint32_t toARGB() const {
+        return (uint32_t(a) << 24) | (uint32_t(r) << 16)
+             | (uint32_t(g) << 8)  | uint32_t(b);
+    }
+};
+
+struct Rect {
+    int x = 0, y = 0, w = 0, h = 0;
+    bool contains(int px, int py) const {
+        return px >= x && px < x + w && py >= y && py < y + h;
+    }
+};
+
+struct Image {
+    int width = 0, height = 0;
+    std::vector<uint32_t> pixels; // 0xAARRGGBB (little-endian BGRA)
+    bool valid() const { return width > 0 && height > 0 && !pixels.empty(); }
+};
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \texttt{Color} đóng gói 4 kênh màu 8-bit $(R, G, B, A)$ và hàm \texttt{toARGB()} nén thành số nguyên 32-bit \texttt{0xAARRGGBB}. Trên kiến trúc x86/x64 (little-endian), cách bố trí byte này trùng khớp tuyệt đối với định dạng DIB 32-bit của Win32 (\texttt{BI\_RGB}), nên không cần chuyển đổi byte khi xuất ra màn hình.
+    \item \texttt{Rect} biểu diễn hình chữ nhật vùng giao diện kèm hàm \texttt{contains(px, py)} dùng cho toàn bộ phép kiểm tra va chạm chuột (hit-testing nút bấm, ô bàn cờ, ô chọn item).
+    \item \texttt{GdiPlusSession} áp dụng kỹ thuật \textbf{RAII}: hàm tạo gọi \texttt{GdiplusStartup()} và hàm hủy gọi \texttt{GdiplusShutdown()}. Nhờ khai báo \texttt{GdiPlusSession} trước các trường dữ liệu khác trong \texttt{GameApp}, GDI+ luôn được hủy sau cùng, tránh lỗi truy cập bộ nhớ khi thoát chương trình.
+\end{itemize}
+
+\newpage
+\subsubsection{Hòa trộn Alpha, bộ đệm DIB 32-bit và co giãn UI Scale (\texttt{Renderer.cpp})}
+
+\begin{lstlisting}[caption={Hòa trộn điểm ảnh, cấp phát DIB và xuất hình theo tỉ lệ trong \texttt{src/core/Renderer.cpp}}]
+inline uint32_t blendPixel(uint32_t dst, uint8_t sr, uint8_t sg,
+                           uint8_t sb, uint8_t sa) {
+    if (sa == 0) return dst;
+    if (sa == 255) {
+        return 0xFF000000u | (uint32_t(sr) << 16)
+             | (uint32_t(sg) << 8) | uint32_t(sb);
+    }
+    uint32_t dr = (dst >> 16) & 0xFF;
+    uint32_t dg = (dst >> 8) & 0xFF;
+    uint32_t db = dst & 0xFF;
+    uint32_t inv = 255u - sa;
+    uint32_t r = (sr * sa + dr * inv + 127u) / 255u;
+    uint32_t g = (sg * sa + dg * inv + 127u) / 255u;
+    uint32_t b = (sb * sa + db * inv + 127u) / 255u;
+    return 0xFF000000u | (r << 16) | (g << 8) | b;
+}
+
+void Canvas::resize(int width, int height) {
+    // ... release old DIB ...
+    BITMAPINFO bmi{};
+    bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    bmi.bmiHeader.biWidth = width;
+    bmi.bmiHeader.biHeight = -height; // Top-down DIB
+    bmi.bmiHeader.biPlanes = 1;
+    bmi.bmiHeader.biBitCount = 32;
+    bmi.bmiHeader.biCompression = BI_RGB;
+    HDC screenDC = GetDC(nullptr);
+    memDC_ = CreateCompatibleDC(screenDC);
+    void* bits = nullptr;
+    dib_ = CreateDIBSection(screenDC, &bmi, DIB_RGB_COLORS,
+                            &bits, nullptr, 0);
+    ReleaseDC(nullptr, screenDC);
+    // Select dib_ into memDC_ and point pixels_ to bits
+}
+
+void Canvas::presentScaled(HDC hdc, int destW, int destH) const {
+    if (destW == width_ && destH == height_) {
+        BitBlt(hdc, 0, 0, width_, height_, memDC_, 0, 0, SRCCOPY);
+        return;
+    }
+    bool exactInt = (destW % width_ == 0) && (destH % height_ == 0);
+    if (exactInt) {
+        SetStretchBltMode(hdc, COLORONCOLOR);
+    } else {
+        SetStretchBltMode(hdc, HALFTONE);
+        SetBrushOrgEx(hdc, 0, 0, nullptr);
+    }
+    StretchBlt(hdc, 0, 0, destW, destH,
+               memDC_, 0, 0, width_, height_, SRCCOPY);
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Dòng 1--16 (\texttt{blendPixel}):} Thực hiện công thức trộn alpha chuẩn $C_{\text{out}} = \bigl(\alpha C_{\text{src}} + (255 - \alpha) C_{\text{dst}} + 127\bigr) / 255$ hoàn toàn bằng số nguyên (nhanh hơn số thực và làm tròn chính xác nhờ cộng \texttt{127}). Hai nhánh nhanh cho $\alpha = 0$ (trong suốt hoàn toàn) và $\alpha = 255$ (đục hoàn toàn) tăng tốc đáng kể khi vẽ sprite Minecraft.
+    \item \textbf{Dòng 18--34 (\texttt{Canvas::resize}):} Cấp phát một \texttt{HBITMAP} dạng DIB Section chia sẻ trực tiếp vùng nhớ \texttt{uint32\_t* pixels\_} giữa CPU và GDI. Đặc biệt ở dòng 23, \texttt{biHeight = -height} (số âm) cấu hình ảnh theo chiều \textbf{top-down} (hàng $y=0$ nằm trên cùng), trùng khớp tự nhiên với hệ tọa độ màn hình và mảng ảnh PNG.
+    \item \textbf{Dòng 36--50 (\texttt{Canvas::presentScaled}):} Khi \texttt{destW == width\_} (UI Scale 100\%), dùng \texttt{BitBlt} sao chép nguyên trạng 1:1. Khi phóng đại ở bội số nguyên chính xác (ví dụ màn 2K $2560 \times 1600$ ở UI Scale $200\%$ từ khung logic $1280 \times 800$), chọn \texttt{COLORONCOLOR} để nhân đôi khối pixel $2 \times 2$ sắc nét tuyệt đối. Với các tỉ lệ lẻ ($125\%, 150\%, 175\%$), chọn \texttt{HALFTONE} giúp các nét chữ mỏng không bị răng cưa lệch độ dày.
+    \item Ngoài ra, \texttt{Renderer.cpp} còn cài đặt \texttt{LoadImageFile()} (đọc PNG bằng \texttt{Bitmap::LockBits}), \texttt{ResizeImageCover()} (co giãn \texttt{background.png} phủ kín cửa sổ mà không méo tỉ lệ bằng nội suy Bicubic), \texttt{blitNearest()} (phóng to sprite theo lân cận gần nhất), \texttt{blitTintedNearest()} (nhân màu chữ từ \texttt{ascii.png}), và \texttt{drawButtonTexture()} (cắt \texttt{button.png} $200 \times 20$ thành 9 mảnh với viền $3\,\text{px}$ để vẽ nút ở mọi kích thước mà không vỡ góc).
+\end{itemize}
+
+\subsection{Bộ vẽ phông chữ Mojangles (\texttt{BitmapFont.h/.cpp})}
+
+Hai tệp \texttt{src/core/BitmapFont.h} và \texttt{src/core/BitmapFont.cpp} xử lý tệp \texttt{assets/fonts/ascii.png} kích thước $128 \times 128$ pixel, gồm lưới $16 \times 16$ ô tương ứng 256 mã ASCII/CP437, mỗi ô $8 \times 8$ pixel vẽ nét chữ trắng trên nền trong suốt ($\alpha = 0$). Để chữ đẹp đúng chuẩn Minecraft (chữ \texttt{i}, \texttt{l} hẹp hơn chữ \texttt{W}, \texttt{M}), lớp \texttt{BitmapFont} tự đo bề rộng thực của từng ký tự lúc khởi động.
+
+\begin{lstlisting}[caption={Tự đo độ rộng ký tự và vẽ chữ có bóng đổ trong \texttt{src/core/BitmapFont.cpp}}]
+bool BitmapFont::load(const std::wstring& asciiPngPath) {
+    sheet_ = LoadImageFile(asciiPngPath);
+    if (!sheet_.valid()) return false;
+    cellW_ = sheet_.width / 16;
+    cellH_ = sheet_.height / 16;
+
+    for (int code = 0; code < 256; ++code) {
+        if (code == ' ') {
+            advance_[code] = std::max(3, cellW_ / 2);
+            continue;
+        }
+        int gx = (code % 16) * cellW_;
+        int gy = (code / 16) * cellH_;
+        int maxCol = -1;
+        for (int dy = 0; dy < cellH_; ++dy) {
+            for (int dx = 0; dx < cellW_; ++dx) {
+                size_t idx = size_t(gy + dy) * sheet_.width + (gx + dx);
+                if (((sheet_.pixels[idx] >> 24) & 0xFF) > 16)
+                    maxCol = std::max(maxCol, dx);
+            }
+        }
+        advance_[code] = (maxCol < 0)
+            ? std::max(3, cellW_ / 2) : (maxCol + 2);
+    }
+    return true;
+}
+
+void BitmapFont::drawText(Canvas& canvas, const std::string& text,
+                          int x, int y, int scale, Color color,
+                          bool shadow) const {
+    Color shadowColor = color.darkened(0.25f);
+    int curX = x;
+    for (unsigned char ch : text) {
+        if (ch != ' ') {
+            int gx = (ch % 16) * cellW_;
+            int gy = (ch / 16) * cellH_;
+            if (shadow) {
+                canvas.blitTintedNearest(sheet_, gx, gy, cellW_, cellH_,
+                    curX + scale, y + scale, scale, shadowColor);
+            }
+            canvas.blitTintedNearest(sheet_, gx, gy, cellW_, cellH_,
+                curX, y, scale, color);
+        }
+        curX += advance_[ch] * scale;
+    }
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Dòng 7--24:} Với mỗi ký tự \texttt{code} $\in [0, 255]$, tọa độ góc trên trái trên ảnh là $(\text{code} \bmod 16) \cdot 8$ và $\lfloor \text{code}/16 \rfloor \cdot 8$. Vòng lặp kép tìm cột phải nhất \texttt{maxCol} có điểm ảnh không trong suốt ($\alpha > 16$). Khoảng dịch con trỏ chữ (advance) bằng $\text{maxCol} + 2$ (tức bề rộng thực $\text{maxCol} + 1$ cộng $1\,\text{px}$ khoảng cách giữa hai chữ cái --- đúng quy tắc font Mojangles của Minecraft).
+    \item \textbf{Dòng 28--46:} Khi \texttt{shadow == true}, hàm vẽ trước lớp bóng màu tối đi còn $25\%$ tại vị trí lệch $(+\text{scale}, +\text{scale})$, rồi vẽ lớp chữ chính đè lên. Riêng khi viết chữ hướng dẫn lên trang giấy của \texttt{book.png}, chương trình truyền \texttt{shadow = false} để tạo cảm giác mực in phẳng trên giấy da.
+    \item Ngoài ra, hàm \texttt{measureWidth()} trừ bỏ $1\,\text{px}$ khoảng trống thừa cuối chuỗi giúp căn giữa (\texttt{drawTextCentered}) chính xác tuyệt đối; hàm \texttt{wrapText()} tách đoạn theo ký tự xuống dòng \texttt{'\textbackslash n'} rồi ghép từng từ sao cho không vượt quá \texttt{maxPixelWidth} --- phục vụ cả sách hướng dẫn lẫn tên item dài tới 38 ký tự.
+\end{itemize}
+
+\needspace{24\baselineskip}
+\subsection{Bộ tổng hợp âm thanh (\texttt{Sound.h/.cpp})}
+
+Hai tệp \texttt{src/core/Sound.h} và \texttt{src/core/Sound.cpp} giúp dự án gọn nhẹ và không phụ thuộc vào bộ tệp \texttt{.wav} bên ngoài. Lớp \texttt{SoundEngine} tổng hợp sẵn 8 hiệu ứng âm thanh (click nút, đặt quân P1/P2, báo ô trùng, undo, lật trang sách, nhạc thắng, nhạc hòa) ngay trong hàm khởi tạo bằng toán học sóng âm rồi lưu thành mảng byte chuẩn RIFF/WAVE.
+
+\begin{lstlisting}[caption={Đóng gói tệp WAV trong RAM và phát bất đồng bộ trong \texttt{src/core/Sound.cpp}}]
+std::vector<uint8_t> makeSweep(double f0, double f1, double durationSec,
+                               double vol, bool square = false) {
+    int count = static_cast<int>(SAMPLE_RATE * durationSec);
+    std::vector<int16_t> s(count);
+    double phase = 0.0;
+    for (int i = 0; i < count; ++i) {
+        double t = static_cast<double>(i) / count;
+        double freq = f0 + (f1 - f0) * t;
+        phase += 2.0 * PI * freq / SAMPLE_RATE;
+        double sinVal = std::sin(phase);
+        double wave = square ? (sinVal >= 0.0 ? 1.0 : -1.0) : sinVal;
+        double env = (1.0 - t) * (1.0 - t);
+        if (i < 60) env *= (static_cast<double>(i) / 60.0);
+        double val = wave * env * vol * 32767.0;
+        s[i] = static_cast<int16_t>(std::clamp(val, -32767.0, 32767.0));
+    }
+    return buildWavFromSamples(s);
+}
+
+void SoundEngine::playBuffer(const std::vector<uint8_t>& wav) const {
+    if (!enabled_ || wav.empty()) return;
+    PlaySoundA(reinterpret_cast<LPCSTR>(wav.data()), nullptr,
+               SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Dòng 1--18 (\texttt{makeSweep}):} Tạo mảng mẫu 16-bit có dấu ở tần số lấy mẫu $22050\,\text{Hz}$. Tần số biến thiên tuyến tính từ $f_0$ đến $f_1$, tích phân pha liên tục $\varphi \mathrel{+}= 2\pi f / 22050$ để tránh tiếng rè khi đổi tần số. Đường bao biên độ \texttt{env} có đoạn fade-in $60$ mẫu đầu và suy giảm bậc hai $(1-t)^2$, sau đó hàm \texttt{buildWavFromSamples()} gắn 44 byte tiêu đề \texttt{RIFF/WAVE/fmt /data}.
+    \item Hàm \texttt{makePageNoise()} tạo nhiễu trắng qua bộ lọc thông thấp $y_i = 0.72 y_{i-1} + 0.28 x_i$ nhân cửa sổ $\sin(\pi t)$ mô phỏng tiếng sột soạt khi lật trang sách; hàm \texttt{makeMelody()} nối chuỗi nốt hợp âm Đô trưởng (C5--E5--G5--C6) khi chiến thắng.
+    \item \textbf{Dòng 20--24:} Gọi API WinMM \texttt{PlaySoundA} với tổ hợp cờ \texttt{SND\_MEMORY | SND\_ASYNC | SND\_NODEFAULT} để phát trực tiếp từ RAM mà không chặn luồng giao diện.
+\end{itemize}
+
+\newpage
+
+% ============================================================================
+% PHẦN 4: TẦNG GAME (CAROLOGIC, ITEMCATALOG, SAVEMANAGER)
+% ============================================================================
+\section{Tầng logic trò chơi, AI và dữ liệu (\texttt{src/game/}) \mvcModel}
+
+\subsection{Luật cờ Caro và AI (\texttt{CaroLogic.h/.cpp})}
+
+Hai tệp \texttt{src/game/CaroLogic.h} và \texttt{src/game/CaroLogic.cpp} quản lý toàn bộ trạng thái bàn cờ và trí tuệ nhân tạo. So với phiên bản bàn cố định \texttt{\#define BOARD\_SIZE 12} trong \texttt{DoAnCaro.pdf}, mô-đun \texttt{CaroLogic} tổng quát hóa bàn cờ với kích thước tối đa \texttt{MAX\_BOARD\_SIZE = 20}, cho phép chọn động giữa \texttt{DEFAULT\_BOARD\_SIZE = 12} ($12 \times 12$, 144 ô) và \texttt{LARGE\_BOARD\_SIZE = 20} ($20 \times 20$, 400 ô).
+
+\subsubsection{Kiểm tra thắng/thua/hòa theo 4 phương (\texttt{Board::checkWinAt})}
+
+\begin{lstlisting}[caption={Kiểm tra điều kiện thắng Standard và Strict trong \texttt{src/game/CaroLogic.cpp}}]
+constexpr int DIRS[4][2] = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
+
+bool Board::checkWinAt(int row, int col, int player,
+                       bool strictBlockedEnds,
+                       std::vector<std::pair<int, int>>* outCells) const {
+    if (!inBounds(row, col) || cells_[row][col] != player) return false;
+    int opp = (player == 1) ? 2 : 1;
+
+    for (int d = 0; d < 4; ++d) {
+        int dr = DIRS[d][0], dc = DIRS[d][1];
+        std::vector<std::pair<int, int>> line;
+        line.emplace_back(row, col);
+
+        int r1 = row + dr, c1 = col + dc;
+        while (inBounds(r1, c1) && cells_[r1][c1] == player) {
+            line.emplace_back(r1, c1);
+            r1 += dr; c1 += dc;
+        }
+        bool blockedPos = inBounds(r1, c1) && cells_[r1][c1] == opp;
+
+        int r2 = row - dr, c2 = col - dc;
+        while (inBounds(r2, c2) && cells_[r2][c2] == player) {
+            line.emplace_back(r2, c2);
+            r2 -= dr; c2 -= dc;
+        }
+        bool blockedNeg = inBounds(r2, c2) && cells_[r2][c2] == opp;
+
+        if (static_cast<int>(line.size()) >= 5) {
+            bool blockedBoth = blockedPos && blockedNeg;
+            if (!strictBlockedEnds || line.size() >= 6 || !blockedBoth) {
+                if (outCells) {
+                    std::sort(line.begin(), line.end());
+                    *outCells = std::move(line);
+                }
+                return true;
+            }
+        }
+    }
+    return false;
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Dòng 1:} Mảng hằng \texttt{DIRS} biểu diễn 4 trục duy nhất trên bàn cờ: ngang $(0,1)$, dọc $(1,0)$, chéo chính $(1,1)$, và chéo phụ $(1,-1)$.
+    \item \textbf{Dòng 9--26:} Từ ô vừa đánh \texttt{(row, col)}, hàm loang về hai chiều ngược nhau $(+dr, +dc)$ và $(-dr, -dc)$ để đếm toàn bộ quân liên tiếp cùng phe và lưu tọa độ vào vector \texttt{line}. Ngay tại hai ô biên ngoài chuỗi, hai cờ \texttt{blockedPos} và \texttt{blockedNeg} kiểm tra xem đối thủ \texttt{opp} có chặn đầu hay không.
+    \item \textbf{Dòng 28--37:} Nếu số quân liên tiếp $\ge 5$: ở luật \textbf{Standard} (\texttt{strictBlockedEnds == false}), người chơi thắng ngay lập tức. Ở luật \textbf{Strict Caro} (luật chặn hai đầu), chuỗi đúng 5 quân bị đối thủ chặn cả hai đầu (\texttt{blockedPos \&\& blockedNeg}) sẽ \textit{không} thắng; chuỗi từ 6 quân trở lên hoặc mở ít nhất 1 đầu vẫn thắng. Vector \texttt{outCells} được sắp xếp để giao diện vẽ tia sáng nối từ ô thắng đầu đến ô thắng cuối.
+    \item Ngoài ra, \texttt{Board::placeMove()} cập nhật lịch sử \texttt{history\_} và kiểm tra hòa khi đủ \texttt{maxMoves()} (144 hoặc 400 ô); \texttt{undoLastMove()} khôi phục ô cờ cùng lượt đi; còn hàm \texttt{forfeitCurrentTurn()} xử lý thua do hết giờ trong Rush Mode.
+\end{itemize}
+
+\needspace{30\baselineskip}
+\subsubsection{Thuật toán AI: Minimax, Cắt tỉa Alpha-Beta và Đào sâu lặp (\texttt{CaroAI})}
+
+\begin{lstlisting}[caption={Hàm tìm kiếm Alpha-Beta và chọn nước đi trong \texttt{src/game/CaroLogic.cpp}}]
+int alphaBeta(Grid& g, int depth, int alpha, int beta,
+              bool maximizing, SearchContext& ctx) {
+    if ((++ctx.nodes & 255) == 0) {
+        if (std::chrono::steady_clock::now() >= ctx.deadline) {
+            ctx.timedOut = true;
+            return 0;
+        }
+    }
+    if (depth == 0) {
+        return evaluateBoardFor(g, ctx.boardSize, ctx.aiPlayer,
+                                ctx.strictBlockedEnds);
+    }
+
+    int cur = maximizing ? ctx.aiPlayer : (ctx.aiPlayer == 1 ? 2 : 1);
+    auto cands = generateCandidates(g, ctx.boardSize, cur,
+                                    ctx.strictBlockedEnds,
+                                    (depth >= 3) ? 10 : 12);
+    if (cands.empty()) return 0;
+
+    if (maximizing) {
+        int best = std::numeric_limits<int>::min() / 2;
+        for (const auto& m : cands) {
+            g[m.r][m.c] = cur;
+            bool win = checkWinRaw(g, ctx.boardSize, m.r, m.c,
+                                   cur, ctx.strictBlockedEnds);
+            int val = win ? (9000000 + depth * 10000)
+                          : alphaBeta(g, depth - 1, alpha, beta,
+                                      false, ctx);
+            g[m.r][m.c] = 0;
+            if (ctx.timedOut) return best;
+            best = std::max(best, val);
+            alpha = std::max(alpha, best);
+            if (beta <= alpha) break; // Cat tia nhanh beta
+        }
+        return best;
+    } else {
+        // Nhanh Minimizing doi xung: cap nhat best & beta tuong tu
+    }
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Sinh và sắp xếp ứng viên (\texttt{generateCandidates}):} Trên bàn $20 \times 20$ có tới 400 ô; nếu duyệt toàn bộ thì cây trạng thái bùng nổ $400^d$. Do đó AI chỉ xét các ô trống nằm trong bán kính Chebyshev $\le 2$ quanh các quân đã đánh, chấm điểm cục bộ \texttt{localMoveScore()} (tấn công $\times 1.1$ + phòng thủ + ưu tiên trung tâm) rồi sắp xếp giảm dần, giữ lại $10$--$14$ nước mạnh nhất. Nhờ sắp xếp nước tốt lên đầu (Move Ordering), cắt tỉa Alpha-Beta loại bỏ phần lớn nhánh thừa.
+    \item \textbf{Hàm lượng giá (\texttt{scoreLineForPlayer} \& \texttt{evaluateBoardFor}):} Quét toàn bộ hàng, cột và hai họ đường chéo của bàn cỡ \texttt{sz}. Điểm mẫu thế cờ được phân cấp rõ: 5 quân liên tiếp ($10^7$), 4 mở 2 đầu ($500\,000$), 4 mở 1 đầu ($18\,000$), 3 mở 2 đầu ($14\,000$), 3 mở 1 đầu ($1\,200$), 2 mở 2 đầu ($500$), đồng thời phát hiện mẫu gãy 1 ô trống như \texttt{XX\_XX} ($16\,000$) và \texttt{XX\_X} ($7\,500$). Tổng điểm là $\text{aiScore} - 1.08 \times \text{huScore}$ giúp AI có xu hướng phòng thủ chặt trước các thế đe dọa kép.
+    \item \textbf{Dòng 3--8 \& Đào sâu lặp (Iterative Deepening):} Cứ mỗi 256 nút duyệt (\texttt{\& 255 == 0}), thuật toán kiểm tra mốc thời gian \texttt{ctx.deadline} ($120\,\text{ms}$ ở mức Normal, $280\,\text{ms}$ ở mức Hard). Trong \texttt{CaroAI::chooseMove()}, AI ưu tiên kiểm tra thắng ngay 1 nước, tiếp đến chặn nước thua ngay 1 nước, rồi duyệt tăng dần độ sâu $d = 1 \rightarrow \text{targetDepth}$ ($2$ cho Normal, $4$ cho Hard) nên giao diện không bao giờ bị đứng dù ở bàn $20 \times 20$.
+    \item \textbf{Đánh giá lợi thế (\texttt{CaroAI::evaluateAdvantage}):} Ánh xạ điểm bàn cờ về đoạn $[-1, 1]$ bằng hàm $\tanh(\text{raw}/18000.0)$ phục vụ thanh \textit{Live Analysis} khi người chơi bật tùy chọn này.
+\end{itemize}
+
+\needspace{28\baselineskip}
+\subsection{Quản lý 792 vật phẩm (\texttt{ItemCatalog.h/.cpp})}
+
+Hai tệp \texttt{src/game/ItemCatalog.h} và \texttt{src/game/ItemCatalog.cpp} quét toàn bộ thư mục vật phẩm Minecraft, phân loại danh mục, hỗ trợ tìm kiếm theo thời gian thực và nạp ảnh theo cơ chế lười.
+
+\begin{lstlisting}[caption={Quét thư mục, phân loại và nạp ảnh lười trong \texttt{src/game/ItemCatalog.cpp}}]
+bool ItemCatalog::scanDirectory(const std::wstring& itemDir) {
+    items_.clear();
+    std::error_code ec;
+    if (!fs::exists(itemDir, ec) || !fs::is_directory(itemDir, ec))
+        return false;
+
+    for (const auto& dirEntry : fs::directory_iterator(itemDir, ec)) {
+        if (!dirEntry.is_regular_file(ec)) continue;
+        fs::path p = dirEntry.path();
+        if (toLowerASCII(p.extension().string()) != ".png") continue;
+
+        ItemEntry entry;
+        entry.filename = p.filename().string();
+        entry.displayName = formatDisplayName(entry.filename);
+        entry.searchLower = toLowerASCII(entry.displayName
+                                         + " " + entry.filename);
+        entry.fullPath = p.wstring();
+        entry.category = classifyItem(toLowerASCII(entry.filename));
+        items_.push_back(std::move(entry));
+    }
+    std::sort(items_.begin(), items_.end(),
+              [](const ItemEntry& a, const ItemEntry& b) {
+                  return a.displayName < b.displayName;
+              });
+    return !items_.empty();
+}
+
+const gfx::Image& ItemCatalog::getImage(int index) {
+    static const gfx::Image empty;
+    if (index < 0 || index >= static_cast<int>(items_.size()))
+        return empty;
+    ItemEntry& item = items_[index];
+    if (!item.loaded) {
+        item.image = gfx::LoadImageFile(item.fullPath);
+        item.loaded = true;
+    }
+    return item.image;
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Dòng 7--25:} Duyệt toàn bộ tệp \texttt{.png} trong \texttt{assets/items/}. Hàm \texttt{formatDisplayName()} bỏ đuôi \texttt{.png}, thay dấu gạch dưới bằng khoảng trắng và viết hoa chữ đầu mỗi từ (giữ riêng \texttt{"tnt"} thành \texttt{"TNT"}). Hàm \texttt{classifyItem()} phân nhóm item vào 5 nhóm chuyên biệt (\textit{Tools, Food, Gems, Eggs, Misc}, kết hợp tab \textit{All} thành 6 tab lọc) dựa trên từ khóa trong tên tệp, rồi sắp xếp danh sách theo thứ tự bảng chữ cái.
+    \item \textbf{Dòng 28--38 (Lazy Loading):} Thay vì giải mã ngay 792 tệp PNG khi khởi động (gây chậm lúc mở game), \texttt{getImage()} chỉ gọi \texttt{LoadImageFile()} ở lần đầu tiên item được hiển thị rồi đánh dấu \texttt{loaded = true} để tái sử dụng trong RAM. Nhờ vậy game khởi động trong chưa đầy $0.2$ giây và lật trang trong Item Picker mượt ở 60 FPS.
+    \item Hàm \texttt{filter(category, query)} đối chiếu chuỗi tìm kiếm không phân biệt hoa thường trên trường \texttt{searchLower} đã chuẩn bị sẵn, giúp lọc tức thời toàn bộ 792 item theo từng phím gõ.
+\end{itemize}
+
+\needspace{24\baselineskip}
+\subsection{Lưu/tải ván đấu và cài đặt (\texttt{SaveManager.h/.cpp})}
+
+Hai tệp \texttt{src/game/SaveManager.h} và \texttt{src/game/SaveManager.cpp} quản lý việc lưu trữ các tệp ván đấu \texttt{.caro} cũng như cấu hình bền vững của người dùng.
+
+\begin{lstlisting}[caption={Định dạng tệp lưu \texttt{.caro} và lưu/đọc cấu hình trong \texttt{src/game/SaveManager.cpp}}]
+bool SaveManager::saveGame(const SaveData& data) const {
+    std::string clean = sanitizeSaveName(data.saveName);
+    if (clean.empty()) return false;
+    std::error_code ec;
+    fs::create_directories(fs::path(savesDir()), ec);
+
+    std::ofstream out(fs::path(saveFilePath(clean)), std::ios::trunc);
+    if (!out.is_open()) return false;
+
+    int bsz = (data.boardSize == LARGE_BOARD_SIZE) ? 20 : 12;
+    out << "VERSION=2\n";
+    out << "NAME=" << clean << "\n";
+    out << "TIMESTAMP=" << currentTimestampString() << "\n";
+    out << "BOARD_SIZE=" << bsz << "\n";
+    out << "MODE=" << static_cast<int>(data.mode) << "\n";
+    out << "DIFFICULTY=" << static_cast<int>(data.difficulty) << "\n";
+    out << "P1_NAME=" << data.p1Name << "\n";
+    out << "P2_NAME=" << data.p2Name << "\n";
+    out << "P1_ITEM=" << data.p1ItemFile << "\n";
+    out << "P2_ITEM=" << data.p2ItemFile << "\n";
+    out << "TURN=" << data.currentTurn << "\n";
+    for (const auto& m : data.moves) {
+        out << "M=" << m.row << " " << m.col << " " << m.player << "\n";
+    }
+    return out.good();
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Dòng 2--5:} \texttt{sanitizeSaveName()} chỉ giữ lại chữ cái, chữ số, dấu cách, \texttt{\_}, \texttt{-} và giới hạn 24 ký tự nhằm ngăn lỗi ký tự không hợp lệ trong tên tệp Windows. Tự động tạo thư mục \texttt{data/saves/} nếu chưa tồn tại.
+    \item \textbf{Dòng 10--25:} Lưu dữ liệu theo định dạng văn bản thuần cặp khóa \texttt{KEY=VALUE} dễ đọc và dễ mở rộng. Lưu toàn bộ danh sách nước đi theo đúng trình tự \texttt{M=row col player} nên khi tải lại ván đấu, cả lịch sử nước đi (\textit{Move Log}) lẫn tính năng \textit{Undo} đều hoạt động trọn vẹn. Trường \texttt{BOARD\_SIZE} hỗ trợ tương thích ngược: tệp cũ không có khóa này tự mặc định là $12$.
+    \item Các hàm \texttt{listSaves()}, \texttt{renameSave()}, \texttt{deleteSave()} quản lý danh sách tệp \texttt{.caro} (sắp xếp tăng/giảm theo dấu thời gian hệ thống \texttt{last\_write\_time}). Hai hàm \texttt{loadSettings()} và \texttt{saveSettings()} lưu bền vững các tùy chọn người dùng (\texttt{SOUND}, \texttt{UNDO}, \texttt{STRICT}, \texttt{COORDS}, \texttt{ADVANTAGE}, \texttt{UI\_SCALE}, tên và item mặc định) vào \texttt{data/settings.cfg}.
+\end{itemize}
+
+\newpage
+
+% ============================================================================
+% PHẦN 5: TẦNG GIAO DIỆN & ĐIỀU KHIỂN (GAMEAPP)
+% ============================================================================
+\section{Tầng giao diện và điều khiển (\texttt{src/ui/GameApp}) \mvcView\ \mvcControl}
+
+\subsection{Máy trạng thái màn hình và dữ liệu giao diện (\texttt{src/ui/GameApp.h})}
+
+Lớp \texttt{GameApp} (khai báo tại \texttt{src/ui/GameApp.h}, hiện thực tại \texttt{src/ui/GameApp.cpp}) đóng vai trò trung tâm điều phối toàn bộ trò chơi thông qua 2 kiểu liệt kê trạng thái:
+\begin{itemize}
+    \item \texttt{Screen}: gồm 9 màn hình (\texttt{MainMenu}, \texttt{NewGameSetup}, \texttt{ItemPicker}, \texttt{Playing}, \texttt{LoadGame}, \texttt{HowToPlay}, \texttt{Settings}, \texttt{About}, \texttt{ExitConfirm}).
+    \item \texttt{PlayOverlay}: gồm 5 lớp phủ trong lúc đang chơi (\texttt{None}, \texttt{PauseMenu}, \texttt{SaveDialog}, \texttt{OverwriteConfirm}, \texttt{EndMatchPopup}).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    scr/.style={rectangle, rounded corners=5pt, draw=blue!65!black, thick, fill=blue!6, inner xsep=4pt, inner ysep=5pt, align=center, font=\scriptsize\bfseries},
+    ov/.style={rectangle, rounded corners=3pt, draw=orange!75!black, thick, fill=orange!10, inner xsep=4pt, inner ysep=5pt, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2.1mm]}, thick, color=black!75}
+]
+    % Hang tren (y = 2.0)
+    \node[scr, text width=3.1cm, minimum height=0.85cm] (picker) at (0.0, 2.0)
+        {ItemPicker (792)};
+
+    % Hang giua (y = 0.0)
+    \node[scr, text width=2.6cm, minimum height=0.90cm] (menu) at (-5.6, 0.0)
+        {MainMenu};
+    \node[scr, text width=3.1cm, minimum height=0.90cm] (setup) at (0.0, 0.0)
+        {NewGameSetup\\($12\times 12$ / $20\times 20$)};
+    \node[scr, text width=2.9cm, minimum height=0.90cm] (play) at (5.5, 0.0)
+        {Playing\\($12\times 12$ / $20\times 20$)};
+
+    % Hang duoi (y = -2.2): 4 khoi tach roi hoan toan, khoang ho >= 0.52cm
+    \node[scr, text width=2.5cm, minimum height=1.05cm] (load) at (-5.6, -2.2)
+        {LoadGame\\(\texttt{.caro})};
+    \node[scr, text width=2.9cm, minimum height=1.05cm] (guide) at (-2.0, -2.2)
+        {HowToPlay / About\\(Book)};
+    \node[scr, text width=2.9cm, minimum height=1.05cm] (set) at (1.7, -2.2)
+        {Settings\\(UI Scale, Analysis)};
+    \node[ov, text width=2.9cm, minimum height=1.05cm] (pause) at (5.5, -2.2)
+        {Pause / Save /\\EndMatchPopup};
+
+    % Cac mui ten chinh
+    \draw[arr] (menu.east) -- (setup.west);
+    \draw[arr, <->] (setup.north) -- (picker.south);
+    \draw[arr, dashed, rounded corners=5pt]
+        (menu.north) |- node[above=1pt, pos=0.72, font=\scriptsize] {Đổi nhanh P1/P2} (picker.west);
+    \draw[arr] (setup.east) -- (play.west);
+    \draw[arr, <->] (play.south) -- (pause.north);
+
+    % Nhanh thang xuong LoadGame va re phai sang Book/Settings o hanh lang y = -1.05
+    \draw[arr] (menu.south) -- (load.north);
+    \draw[arr, rounded corners=4pt] (-5.6, -1.05) -| (guide.north);
+    \draw[arr, rounded corners=4pt] (-5.6, -1.05) -| (set.north);
+
+    % Mui ten LoadGame -> Playing vong sach se phia duoi & ben phai, khong cat chu
+    \draw[arr, rounded corners=6pt]
+        (load.south) -- (-5.6, -3.45)
+        -- node[below=2pt, font=\scriptsize] {Tải lại ván đấu đã lưu (\texttt{.caro})} (7.55, -3.45)
+        -- (7.55, 0.0) -- (play.east);
+\end{tikzpicture}
+\caption{Sơ đồ chuyển đổi giữa các màn hình (\texttt{Screen}) và lớp phủ (\texttt{PlayOverlay}) trong \texttt{GameApp}.}
+\end{figure}
+
+\needspace{24\baselineskip}
+\subsection{Hệ thống UI Scale thích ứng màn hình 2K (\texttt{src/ui/GameApp.cpp})}
+
+Trên các màn hình độ phân giải cao như 2K ($2560 \times 1600$) khi bật chế độ DPI-aware qua \texttt{SetProcessDPIAware()}, giao diện vẽ ở tỉ lệ $1\times$ sẽ quá nhỏ. \texttt{GameApp} tách biệt kích thước cửa sổ vật lý (\texttt{physW\_, physH\_}) khỏi khung vẽ logic (\texttt{winW\_, winH\_}) thông qua hệ số phóng đại \texttt{effScale\_}.
+
+\begin{lstlisting}[caption={Tính toán UI Scale tự động/thủ công và ánh xạ chuột trong \texttt{src/ui/GameApp.cpp}}]
+float GameApp::computeEffectiveScale(int physW, int physH) const {
+    constexpr float MIN_LOGICAL_W = 1080.0f;
+    constexpr float MIN_LOGICAL_H = 690.0f;
+    float maxFit = std::min(physW / MIN_LOGICAL_W,
+                            physH / MIN_LOGICAL_H);
+    if (maxFit < 1.0f) maxFit = 1.0f;
+
+    float requested = 1.0f;
+    if (settings_.uiScalePercent == 0) { // Auto
+        constexpr float tiers[] = {2.00f, 1.75f, 1.50f, 1.25f, 1.00f};
+        for (float t : tiers) {
+            if (physW / t >= 1220.0f && physH / t >= 740.0f) {
+                requested = t;
+                break;
+            }
+        }
+    } else {
+        requested = static_cast<float>(settings_.uiScalePercent) / 100.0f;
+    }
+    return std::clamp(requested, 1.0f, maxFit);
+}
+
+void GameApp::physicalToLogical(int px, int py, int& lx, int& ly) const {
+    if (physW_ > 0 && physH_ > 0 && (physW_ != winW_ || physH_ != winH_)) {
+        lx = (px * winW_) / physW_;
+        ly = (py * winH_) / physH_;
+    } else {
+        lx = px; ly = py;
+    }
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Dòng 2--6:} Giới hạn khung vẽ logic tối thiểu $1080 \times 690$ để mọi màn hình (kể cả Item Picker và bàn $20 \times 20$ kèm hai bảng HUD) không bao giờ bị cắt xén dù người dùng đặt UI Scale lớn trong cửa sổ nhỏ.
+    \item \textbf{Dòng 9--16:} Ở chế độ \texttt{Auto}, hàm duyệt từ mức cao nhất $200\%$ xuống $100\%$ và chọn mức lớn nhất mà vùng logic vẫn đạt $\ge 1220 \times 740$. Cụ thể trên màn 2K $2560 \times 1600$ toàn màn hình, $2560/2 = 1280 \ge 1220$ và $1600/2 = 800 \ge 740$, nên game tự chọn đúng \textbf{200\%} (nhân đôi pixel nguyên sắc nét).
+    \item \textbf{Dòng 23--30:} Mọi sự kiện chuột (\texttt{WM\_MOUSEMOVE}, \texttt{WM\_LBUTTONDOWN}) đều quy đổi tọa độ vật lý $(px, py)$ về tọa độ logic $(lx, ly)$ trước khi kiểm tra va chạm, giúp click nút và ô bàn cờ chính xác tuyệt đối ở mọi mức scale.
+\end{itemize}
+
+\needspace{28\baselineskip}
+\subsection{Ánh xạ bàn cờ hợp nhất cho \texttt{inventory12.png} và \texttt{inventory20.png}}
+
+Cả hai tệp ảnh bàn cờ \texttt{inventory12.png} ($230 \times 310$) và \texttt{inventory20.png} ($374 \times 454$) đều dùng chung vùng đỉnh (4 ô giáp, khung chân dung đen, ô tay phụ, lưới crafting $2 \times 2 \rightarrow$ ô kết quả) và cùng lưới ô $16 \times 16\,\text{px}$, bước nhảy $18\,\text{px}$, riêng hàng hotbar cuối cách thêm $4\,\text{px}$.
+
+\begin{lstlisting}[caption={Công thức tính kích thước bàn cờ và ánh xạ ô chính xác pixel trong \texttt{src/ui/GameApp.cpp}}]
+inline int invSlotTexX(int col) { return 8 + col * 18; }
+inline int invSlotTexY(int row, int boardSize) {
+    return (row < boardSize - 1)
+        ? (84 + row * 18)
+        : (84 + (boardSize - 1) * 18 + 4);
+}
+
+GameApp::BoardGeometry GameApp::computeBoardGeometry() const {
+    BoardGeometry g;
+    const bool isLarge = (board_.size() == caro::LARGE_BOARD_SIZE);
+    g.texW = isLarge ? INV20_TEX_W : INV12_TEX_W;
+    g.texH = isLarge ? INV20_TEX_H : INV12_TEX_H;
+
+    int coordLeft = settings_.showCoordinates ? 24 : 6;
+    int coordBot  = settings_.showCoordinates ? 22 : 6;
+    int availW = std::max(g.texW, winW_ - 2 * (228 + 28) - coordLeft);
+    int availH = std::max(g.texH, winH_ - 24 - coordBot);
+    float maxScale = std::min(float(availW) / g.texW,
+                              float(availH) / g.texH);
+
+    if (!isLarge && maxScale >= 2.0f) {
+        g.scale = std::floor(maxScale); // Boi nguyen (2x, 3x) cho 12x12
+    } else {
+        // Lam tron buoc 1/8 = 0.125 cho 20x20
+        g.scale = std::max(1.0f, std::floor(maxScale * 8.0f) / 8.0f);
+    }
+    g.w = static_cast<int>(std::round(g.texW * g.scale));
+    g.h = static_cast<int>(std::round(g.texH * g.scale));
+    g.x = (winW_ - g.w) / 2;
+    g.y = std::max(10, (winH_ - coordBot - g.h) / 2);
+    return g;
+}
+
+gfx::Rect GameApp::texRectToScreen(const BoardGeometry& g,
+                                   int tx, int ty, int tw, int th) const {
+    int x0 = g.x + (tx * g.w) / g.texW;
+    int y0 = g.y + (ty * g.h) / g.texH;
+    int x1 = g.x + ((tx + tw) * g.w) / g.texW;
+    int y1 = g.y + ((ty + th) * g.h) / g.texH;
+    return {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)};
+}
+\end{lstlisting}
+
+\explainHeading
+\begin{itemize}
+    \item \textbf{Dòng 1--6:} Công thức tổng quát giúp truy xuất đúng vị trí từng ô trong cả 144 ô của bàn $12 \times 12$ (hàng cuối $y=286$) lẫn 400 ô của bàn $20 \times 20$ (hàng cuối $y=430$).
+    \item \textbf{Dòng 14--26:} Luôn trừ sẵn khoảng trống tối thiểu $228\,\text{px}$ mỗi bên cho bảng HUD trái/phải và vùng tọa độ \texttt{A..T}, \texttt{1..20}. Với bàn $20 \times 20$, hệ số phóng làm tròn xuống theo bước $1/8 = 0.125$ để kích thước mỗi ô $16 \times \text{scale}$ luôn là số nguyên chẵn (ví dụ $22\,\text{px}$, $24\,\text{px}$, $26\,\text{px}$).
+    \item \textbf{Dòng 34--41:} Phép ánh xạ hữu tỉ \texttt{(tx * g.w) / g.texW} trùng khớp hoàn toàn với phép chia số nguyên bên trong \texttt{Canvas::blitNearest()}, bảo đảm tất cả 400 vật phẩm (từ góc \texttt{A1} tới góc hotbar \texttt{T20}) nằm lọt khít từng pixel bên trong viền ô slot mà không bị lem viền.
+\end{itemize}
+
+\needspace{24\baselineskip}
+\subsection{Luồng AI nền bất đồng bộ, ẩn Live Analysis và sách hướng dẫn \texttt{book.png}}
+
+\begin{lstlisting}[caption={Chạy AI ở luồng nền và ẩn dấu hiệu phân tích trong \texttt{src/ui/GameApp.cpp}}]
+void GameApp::triggerAIMoveIfNeeded() {
+    if (mode_ != caro::GameMode::PvE || board_.currentTurn() != 2) return;
+    if (aiThinking_.load() || aiReady_.load()) return;
+
+    stopAIThread();
+    aiThinking_.store(true);
+    aiVisualDelay_ = 0.22f; // Cho nguoi choi kip thay quan vua dat
+    caro::Board snapshot = board_;
+    auto diff = difficulty_;
+    bool strictRule = settings_.strictBlockedEnds;
+
+    aiThread_ = std::thread([this, snapshot, diff, strictRule]() {
+        auto [r, c] = caro::CaroAI::chooseMove(
+            snapshot, 2, diff, strictRule);
+        if (!aiCancel_.load()) {
+            aiResultRow_ = r; aiResultCol_ = c;
+            aiReady_.store(true);
+        }
+        aiThinking_.store(false);
+    });
+}
+\end{lstlisting}
+
+\explainHeading[Giải thích chi tiết các cơ chế giao diện quan trọng khác trong \texttt{GameApp.cpp}:]
+\begin{itemize}
+    \item \textbf{Luồng AI nền (đoạn mã trên):} Hàm \texttt{triggerAIMoveIfNeeded()} sao chép nhanh bản chụp bàn cờ \texttt{snapshot} và giao cho luồng \texttt{std::thread} tính nước đi AI, giao tiếp an toàn với luồng giao diện qua các cờ nguyên tử \texttt{std::atomic<bool>} (\texttt{aiThinking\_}, \texttt{aiReady\_}, \texttt{aiCancel\_}). Nhờ vậy khung hình 60 FPS, hiệu ứng nhấp nhô chân dung và đồng hồ vẫn chạy mượt trong lúc AI suy nghĩ.
+    \item \textbf{Chế độ ẩn phân tích (\textit{Live Analysis: OFF}):} Trong \texttt{renderPlaying()}, khi \texttt{settings\_.showAdvantageBar == false}, thanh \textit{Live Analysis} ở HUD trái được ẩn hoàn toàn và thay bằng thẻ \texttt{SERIES SCORE} trung tính; đồng thời ô kết quả crafting $(154, 28)$ hiển thị dấu \texttt{?} bí ẩn cho đến khi có người thực sự chiến thắng, bảo toàn trọn vẹn yếu tố bất ngờ.
+    \item \textbf{Thẻ P1/P2 trên \texttt{MainMenu} và tên item dài:} Hàm \texttt{renderMainMenu()} tính bề rộng thẻ động \texttt{cardW = clamp(sideSpace - 56, 236, 316)}, vẽ tên vật phẩm cỡ lớn \texttt{scale = 2} kèm \texttt{font\_.wrapText()} (tối đa 3 dòng, tự cắt an toàn nếu tràn) nên cả tên ngắn (\texttt{Apple}) lẫn tên dài nhất 38 ký tự (\texttt{Wayfinder Armor Trim Smithing Template}) đều hiển thị cân đối ở mọi mức UI Scale. Người dùng có thể click thẳng vào thẻ P1/P2 để mở \texttt{ItemPicker}.
+    \item \textbf{Hiệu ứng hướng dẫn viết trong sách (\texttt{renderBookView}):} Cắt đúng khung sách \texttt{(20, 1, 146, 180)} từ \texttt{book.png}, phóng đại nguyên $3\times$ hoặc $4\times$ đặt nổi bật chính giữa trên nền \texttt{background.png} phủ màn tối nhẹ. Vùng chữ được giới hạn đúng phần giấy kem sạch $(18 \rightarrow 128) \times \text{bookScale}$ (né hoàn toàn chỉ khâu đỏ bên trái và mép giấy cuộn bên phải), vẽ chữ Mojangles màu mực nâu \texttt{0x2B1B0E} không đổ bóng, tiêu đề chương đỏ thẫm \texttt{0x7B1E1E} kèm minh họa item Minecraft nhỏ, lật 5 trang mượt bằng nút, phím mũi tên hoặc cuộn chuột.
+\end{itemize}
+
+\newpage
+
+% ============================================================================
+% PHẦN 6: BIÊN DỊCH VÀ ĐỐI CHIẾU YÊU CẦU ĐỒ ÁN
+% ============================================================================
+\section{Biên dịch dự án và đối chiếu yêu cầu đồ án}
+
+\subsection{Tập lệnh biên dịch \texttt{build.bat}}
+
+\begin{lstlisting}[language=bash, caption={Lệnh biên dịch tĩnh toàn bộ dự án trong \texttt{build.bat}}]
+g++ -O2 -std=c++17 -Wall -Wextra -Isrc ^
+    src\main.cpp ^
+    src\core\Renderer.cpp src\core\BitmapFont.cpp src\core\Sound.cpp ^
+    src\game\ItemCatalog.cpp src\game\CaroLogic.cpp src\game\SaveManager.cpp ^
+    src\ui\GameApp.cpp ^
+    -o bin\CaroCraft.exe ^
+    -static -mwindows -municode ^
+    -lgdiplus -lgdi32 -luser32 -lwinmm
+\end{lstlisting}
+
+\explainHeading[Giải thích các cờ biên dịch:]
+\begin{itemize}
+    \item \texttt{-O2 -std=c++17 -Wall -Wextra}: Bật tối ưu hóa tốc độ cho bộ vẽ phần mềm và AI Alpha-Beta, dùng chuẩn C++17 (\texttt{std::filesystem}, structured bindings) và bật cảnh báo nghiêm ngặt (0 cảnh báo).
+    \item \texttt{-Isrc}: Khai báo thư mục gốc tìm tệp tiêu đề cho phép \texttt{\#include "core/Renderer.h"}, \texttt{"game/CaroLogic.h"}, \texttt{"ui/GameApp.h"} rõ ràng theo từng tầng.
+    \item \texttt{-static -mwindows -municode}: Liên kết tĩnh thư viện C/C++ để tệp thực thi \texttt{bin/CaroCraft.exe} chạy độc lập trên mọi máy Windows 10/11 mà không cần DLL của MinGW; bật chế độ ứng dụng GUI Unicode.
+    \item \texttt{-lgdiplus -lgdi32 -luser32 -lwinmm}: Liên kết 4 thư viện hệ thống có sẵn của Windows để giải mã PNG, vẽ DIB, quản lý cửa sổ và phát âm thanh WAV.
+\end{itemize}
+
+\subsection{Bảng đối chiếu yêu cầu mục 4 trong \texttt{DoAnCaro.pdf}}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} X}
+\toprule
+\textbf{Hạng mục yêu cầu} & \textbf{Cách hiện thực trong Caro Craft} \\
+\midrule
+4.1 Lưu / tải trò chơi & Phím \texttt{L} (lưu có xác nhận ghi đè), phím \texttt{T} / mục \textit{Load Game} (tìm kiếm, sắp xếp, đổi tên, xóa tệp \texttt{.caro} hỗ trợ cả $12 \times 12$ và $20 \times 20$). \\
+\addlinespace[3pt]
+4.2 Nhận biết thắng/thua/hòa & Kiểm tra 4 trục trong \texttt{Board::checkWinAt()}, hỗ trợ cả luật Standard 5-in-a-Row và Strict Caro (chặn 2 đầu), nhận biết hòa khi kín 144 hoặc 400 ô. \\
+\addlinespace[3pt]
+4.3 Hiệu ứng thắng/thua/hòa & Phát sáng nhấp nháy 5 ô thắng + tia nối vàng, hệ thống 110 hạt pháo giấy pixel có trọng lực, nhạc nền tổng hợp và hộp thoại tổng kết kèm nút \textit{Inspect Board}. \\
+\addlinespace[3pt]
+4.4 Giao diện khi chơi & Bàn cờ \texttt{inventory12.png} / \texttt{inventory20.png} ở giữa; HUD trái hiện tên, item, số nước đi, tỉ số, đồng hồ, tùy chọn \textit{Live Analysis}; HUD phải hiện \textit{Move Log} và 5 nút công cụ. \\
+\addlinespace[3pt]
+4.5 Màn hình chính \& mở rộng & Menu đầy đủ (\textit{New Game, Load Game, How to Play, Settings, About, Exit}), thẻ P1/P2 click đổi nhanh trong 792 item, hướng dẫn viết trong sách \texttt{book.png} trên nền \texttt{background.png} và \textit{UI Scale} cho màn 2K. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
